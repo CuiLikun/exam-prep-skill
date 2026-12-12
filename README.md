@@ -4,22 +4,49 @@
 
 <h1 align="center">Exam Prep · 期末复习助手</h1>
 
-<p align="center">用 Codex 或 Claude Code 把课程资料整理成可打印的知识总结、模拟试卷和独立答案解析。</p>
+<p align="center">用 Codex 或 Claude Code 把课件和往年卷整理成复习讲义与模拟卷。<br />做完可以按题批改，再练一遍出错的步骤。</p>
 
 <p align="center">
   <a href="https://github.com/CuiLikun/exam-prep-skill/actions/workflows/validate.yml"><img src="https://github.com/CuiLikun/exam-prep-skill/actions/workflows/validate.yml/badge.svg" alt="辅助脚本自动检查" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-23483F" alt="MIT License" /></a>
-  <a href="#quick-start"><img src="https://img.shields.io/badge/agents-Codex%20%7C%20Claude%20Code-23483F" alt="适用于 Codex 和 Claude Code" /></a>
-  <a href="#outputs"><img src="https://img.shields.io/badge/output-PDF%20%2B%20source-B34D30" alt="PDF 和可编辑源文件" /></a>
 </p>
 
 <p align="center">
-  <a href="#quick-start">安装与试用</a> ·
-  <a href="#outputs">查看成品</a> ·
+  <a href="#outputs">看一套样卷</a> ·
+  <a href="#quick-start">安装试用</a> ·
+  <a href="#review">交卷批改</a> ·
   <a href="#study-modes">选择复习模式</a> ·
   <a href="#formats">资料格式</a> ·
   <a href="#faq">常见问题</a>
 </p>
+
+<a id="outputs"></a>
+
+## 看一套样卷
+
+这套线性代数练习取材于仓库里的课程笔记和两份虚构往年卷。想试试难度，可以直接打开中间的模拟卷，留出 **25 分钟**，做完再看右侧的评分点。
+
+<table>
+  <tr>
+    <td width="33%" valign="top">
+      <a href="examples/mini-course/preview/knowledge-summary.pdf"><strong>知识总结 PDF</strong></a><br />
+      <sub>公式条件、例题、自测与来源</sub><br /><br />
+      <a href="examples/mini-course/preview/knowledge-summary.pdf"><img src="assets/readme/summary-preview.png" alt="真实样例 PDF：知识总结，含公式条件、完整例题和来源" width="100%" /></a>
+    </td>
+    <td width="33%" valign="top">
+      <a href="examples/mini-course/preview/mock-exam-01.pdf"><strong>模拟试卷 PDF</strong></a><br />
+      <sub>两道大题，共 20 分</sub><br /><br />
+      <a href="examples/mini-course/preview/mock-exam-01.pdf"><img src="assets/readme/exam-preview.png" alt="真实样例 PDF：模拟试卷第一页，含题目、分值与作答空间" width="100%" /></a>
+    </td>
+    <td width="33%" valign="top">
+      <a href="examples/mini-course/preview/mock-exam-01-answers.pdf"><strong>答案解析 PDF</strong></a><br />
+      <sub>推导过程、分步评分与易错点</sub><br /><br />
+      <a href="examples/mini-course/preview/mock-exam-01-answers.pdf"><img src="assets/readme/answers-preview.png" alt="真实样例 PDF：独立答案，含推导、评分点与易错提醒" width="100%" /></a>
+    </td>
+  </tr>
+</table>
+
+为什么考方程组？两份样卷各有一道相关题。考点分析保留了原卷题号，方便回查选题依据。[查看考点分析](examples/mini-course/preview/exam-analysis.md) · [查看课程笔记和原卷](examples/mini-course/materials/)
 
 <a id="quick-start"></a>
 
@@ -27,7 +54,7 @@
 
 ### 1. 在终端安装技能
 
-准备好能读取本地文件的 Codex 或 Claude Code。下面的安装命令需要 Git 和 Python 3.10 或更高版本。生成 PDF 时，推荐使用带 CTeX 和 Fandol 字体的 XeLaTeX，也可以使用助手环境中已有的其他 PDF 导出工具。
+**安装环境**　Git、Python 3.10 或更高版本，以及能读取本地文件的 Codex 或 Claude Code。
 
 ```bash
 git clone https://github.com/CuiLikun/exam-prep-skill.git
@@ -36,6 +63,8 @@ python scripts/install.py --tool codex
 ```
 
 使用 Claude Code 时，把最后一行的 `codex` 换成 `claude`。两种工具都用时，换成 `both`。
+
+**导出 PDF**　可使用带 CTeX 和 Fandol 字体的 XeLaTeX，或助手环境中已有的 PDF 导出工具。
 
 ### 2. 在助手对话中试跑示例
 
@@ -49,8 +78,6 @@ $exam-prep
 ```
 
 完成后，在 `exam-prep-output/demo/` 打开 `mock-exam-01.pdf` 作答，再用 `mock-exam-01-answers.pdf` 核分。[示例材料](examples/mini-course/materials/) · [完整请求与核对要点](examples/mini-course/request.md)
-
-做完一部分也可以交给助手批改。把作答贴在同一对话里，附上题号，例如“我只交第 1 题，请按这套卷的评分点给分，指出第一处出错的步骤，再给一道复练题，等我做完再看答案”。助手会分别列出已评得分和待评题目。[用样卷试一次批改](examples/mini-course/request.md#review)
 
 ### 3. 换成自己的课程资料
 
@@ -89,33 +116,15 @@ python scripts/install.py --tool codex --dest "~/.codex/skills"
 
 </details>
 
-<a id="outputs"></a>
+<a id="review"></a>
 
-## 查看成品
+## 交卷批改与错题复练
 
-<table>
-  <tr>
-    <td width="33%" valign="top">
-      <strong>知识总结</strong><br />
-      <sub>公式条件、例题、自测与来源</sub><br /><br />
-      <a href="examples/mini-course/preview/knowledge-summary.pdf"><img src="assets/readme/summary-preview.png" alt="真实样例 PDF：知识总结，含公式条件、完整例题和来源" width="100%" /></a>
-    </td>
-    <td width="33%" valign="top">
-      <strong>模拟试卷</strong><br />
-      <sub>题目、分值与作答空间</sub><br /><br />
-      <a href="examples/mini-course/preview/mock-exam-01.pdf"><img src="assets/readme/exam-preview.png" alt="真实样例 PDF：模拟试卷第一页，含题目、分值与作答空间" width="100%" /></a>
-    </td>
-    <td width="33%" valign="top">
-      <strong>答案解析</strong><br />
-      <sub>推导过程、分步评分与易错点</sub><br /><br />
-      <a href="examples/mini-course/preview/mock-exam-01-answers.pdf"><img src="assets/readme/answers-preview.png" alt="真实样例 PDF：独立答案，含推导、评分点与易错提醒" width="100%" /></a>
-    </td>
-  </tr>
-</table>
+在出卷的对话中贴上题号和作答。只做了一题也可以交。
 
-<p align="center"><sub>点击页面查看完整 PDF。以上是仓库内原创微型线性代数样例的实际渲染；封面插图为 AI 生成的概念视觉。</sub></p>
+> 我只交第 1 题。请按原卷的评分点给分，指出我从哪一步开始出错，再给一道复练题。等我做完再给答案。
 
-输出目录还包含可编辑源文件（`source/`）、资料清单（`sources.json`）和考点分析（`exam-analysis.md`）。想知道一个考点为什么入选，可以从分析中的来源编号回查原卷和题号。[查看示例考点分析](examples/mini-course/preview/exam-analysis.md)
+在仓库的批改示例里，学生写出“行列式为零，所以无解”，跳过了方程组相容性的判断。按原卷细则，第 1 题得 **7/10 分**，第 2 题的 **10 分待评**。可以复制示例作答，看看助手怎样讲解这一步。[试一次完整批改](examples/mini-course/request.md#review)
 
 <a id="study-modes"></a>
 
@@ -129,7 +138,10 @@ python scripts/install.py --tool codex --dest "~/.codex/skills"
 | **考前速记** `sprint` | 基础已学过，需要快速回顾 | 速查表、适用条件、容易混淆的点；保留范围缺口说明 |
 | **限时自测** `practice` | 希望用一套卷检查掌握程度 | 标准题面、充足作答空间、分离的解析与错因分类 |
 
-需要精确指定讲解深度、难度或套数时，可把下面几行加到请求里。示例列出默认值。
+<details>
+<summary><strong>调整讲解深度、试卷难度与套数</strong></summary>
+
+可以把下面几行加到请求里。示例列出默认值。
 
 ```yaml
 STUDY_MODE: balanced          # balanced | sprint | practice
@@ -139,6 +151,8 @@ MOCK_COUNT: 1
 ```
 
 `aligned` 优先参考有效真题；资料不足时明确采用练习设定。`challenge` 增加推理与迁移要求，仍遵守考试范围。所有模式都保留来源、公式条件和答案核验。
+
+</details>
 
 <details>
 <summary><strong>三个可以直接套用的请求</strong></summary>
@@ -300,7 +314,7 @@ docs/visual-assets.md  插图生成提示词与视觉素材说明
 
 ---
 
-文档呈现与可调参数的组织方式受到 [Taste Skill](https://github.com/Leonxlnx/taste-skill) 启发。本项目的课程复习规则、文字与封面均独立创作，与参考项目无隶属关系。[视觉素材与生成提示词](docs/visual-assets.md)。
+文档呈现与可调参数的组织方式受到 [Taste Skill](https://github.com/Leonxlnx/taste-skill) 启发。本项目的课程复习规则、文字与封面均独立创作，与参考项目无隶属关系。封面插图由 AI 生成，三张成品预览取自仓库里的实际 PDF。[视觉素材与生成提示词](docs/visual-assets.md)
 
 [MIT License](LICENSE) · 代码、技能说明与原创样例适用此许可；用户提供的教材、课件和试卷不在许可范围内。
 
