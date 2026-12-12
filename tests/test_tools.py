@@ -161,7 +161,63 @@ class InstallerTests(unittest.TestCase):
             for target in targets:
                 self.assertEqual((target / "SKILL.md").read_bytes(), (installer.SOURCE / "SKILL.md").read_bytes())
                 self.assertTrue((target / "scripts/build_pdf.py").is_file())
+                self.assertTrue((target / "scripts/check_exam.py").is_file())
                 self.assertTrue((target / "references/ingestion.md").is_file())
+
+    def test_update_preserves_local_edits_outside_skills_directory(self):
+        with tempfile.TemporaryDirectory() as temp:
+            dest = Path(temp) / "custom-skills"
+            target = dest / installer.NAME
+            target.mkdir(parents=True)
+            original = "---\nname: exam-prep\n---\nMy older copy"
+            (target / "SKILL.md").write_text(original, encoding="utf-8")
+            (target / "extra.txt").write_text("my notes", encoding="utf-8")
+            subprocess.run(
+                [sys.executable, str(ROOT / "scripts/install.py"), "--tool", "codex",
+                 "--dest", str(dest), "--update"], check=True, capture_output=True,
+            )
+            backup, = (Path(temp) / "exam-prep-backups").glob("*/exam-prep")
+            self.assertEqual((backup / "SKILL.md").read_text(encoding="utf-8"), original)
+            self.assertEqual((backup / "extra.txt").read_text(encoding="utf-8"), "my notes")
+            self.assertEqual((target / "SKILL.md").read_bytes(), (installer.SOURCE / "SKILL.md").read_bytes())
+            self.assertEqual(list(dest.iterdir()), [target])
+            self.assertFalse((target / "extra.txt").exists())
+
+    def test_update_rejects_a_different_skill_even_if_body_mentions_this_one(self):
+        with tempfile.TemporaryDirectory() as temp:
+            targets = installer.destinations("both", home=temp)
+            targets[1].mkdir(parents=True)
+            other = targets[1] / "SKILL.md"
+            other.write_text("---\nname: other\n---\nname: exam-prep\n", encoding="utf-8")
+            with self.assertRaises(ValueError):
+                installer.install(targets, update=True)
+            self.assertFalse(targets[0].exists())
+            self.assertIn("name: other", other.read_text(encoding="utf-8"))
+
+    def test_update_both_rolls_back_on_second_swap_failure(self):
+        with tempfile.TemporaryDirectory() as temp:
+            targets = installer.destinations("both", home=temp)
+            installer.install(targets)
+            for target in targets:
+                (target / "local.txt").write_text(str(target), encoding="utf-8")
+            rename = Path.rename
+
+            def fail_second_swap(source, dest):
+                if dest == targets[1] and ".exam-prep-installing" in source.parts:
+                    raise PermissionError("locked")
+                return rename(source, dest)
+
+            with patch.object(Path, "rename", fail_second_swap):
+                with self.assertRaisesRegex(PermissionError, "locked"):
+                    installer.install(targets, update=True)
+            for target in targets:
+                self.assertEqual((target / "local.txt").read_text(encoding="utf-8"), str(target))
+                self.assertEqual(list(target.parent.iterdir()), [target])
+                self.assertEqual(list((target.parent.parent / "exam-prep-backups").iterdir()), [])
+            installer.install(targets, update=True)
+            for target in targets:
+                self.assertTrue((target / "scripts/check_exam.py").is_file())
+                self.assertFalse((target / "local.txt").exists())
 
     def test_collision_preflight_preserves_existing_and_does_not_half_install(self):
         with tempfile.TemporaryDirectory() as temp:
