@@ -112,7 +112,14 @@ python scripts/install.py --tool codex --dest "~/.codex/skills"
 
 项目级安装将 `--dest` 设为课程项目的 `.agents/skills` 或 `.claude/skills`；自定义目录一次仅对应一个工具。也可直接复制整个 `skills/exam-prep` 文件夹。
 
-更新：在仓库执行 `git pull`，将已安装目录改名备份，再重新运行安装器。没有发现技能时重新打开会话。
+**更新已安装的技能**　在仓库根目录运行以下命令。按原来的安装方式选择 `codex`、`claude` 或 `both`，自定义目录也沿用原来的 `--dest`。
+
+```bash
+git pull --ff-only
+python scripts/install.py --tool codex --update
+```
+
+安装器将旧版本和本地修改一起备份到与技能父目录同级的 `exam-prep-backups/`，并打印备份位置。例如默认 Codex 安装的备份位于 `~/.agents/exam-prep-backups/`。新版本使用仓库中的文件。需要沿用的个人修改可以从备份取回。更新后重新打开会话。
 
 </details>
 
@@ -124,7 +131,30 @@ python scripts/install.py --tool codex --dest "~/.codex/skills"
 
 > 我只交第 1 题。请按原卷的评分点给分，指出我从哪一步开始出错，再给一道复练题。等我做完再给答案。
 
-在仓库的批改示例里，学生写出“行列式为零，所以无解”，跳过了方程组相容性的判断。按原卷细则，第 1 题得 **7/10 分**，第 2 题的 **10 分待评**。可以复制示例作答，看看助手怎样讲解这一步。[试一次完整批改](examples/mini-course/request.md#review)
+用上面的线性代数样卷试一次，就能看到分次交卷时怎样计算成绩。
+
+| 作答进度 | 成绩 | 反馈 |
+| --- | --- | --- |
+| 只交第 1 题 | **7/10**，另有 10 分待评 | 从行列式为零直接推出无解，漏掉了相容性判断 |
+| 补交第 2 题 | 本题 **9/10**，全卷 **16/20** | 特征向量取法不同也能得分，通式还缺一次代入检验 |
+| 看完解析后订正 | 原成绩保留 | 记录已补上的步骤，再换一道题检验能否独立完成 |
+
+可以继续说“今晚有 35 分钟，明天有 20 分钟，按我刚才丢的 4 分安排复习，把核对答案的时间也算进去”。[复制两次作答试一遍](examples/mini-course/request.md#review)
+
+<details>
+<summary><strong>分数和考试时长怎样核对？</strong></summary>
+
+助手根据解题过程判分。对逐题加分的试卷，内置脚本还能核对步骤分、小问分、全卷总分和预留时间，并合计同一次作答的得分。同题同分重复提交只计一次，分数冲突或混入另一套卷时会提示核对。
+
+在仓库根目录运行这条命令即可复核第一批成绩，只需 Python 3.10 或更高版本。
+
+```bash
+python skills/exam-prep/scripts/check_exam.py examples/mini-course/preview/mock-exam-01.rubric.json --scores examples/mini-course/preview/partial-scores.json
+```
+
+[样卷核对表](examples/mini-course/preview/mock-exam-01.rubric.json) · [分值和时间核对规则](skills/exam-prep/references/scoring.md)
+
+</details>
 
 <a id="study-modes"></a>
 
@@ -247,7 +277,7 @@ python skills/exam-prep/scripts/build_pdf.py examples/mini-course/preview/knowle
 
 例如，“某考点出现在 3/4 份可评估试卷”是可回查的统计；“今年必考”不是它能够给出的结论。行列式为零时，还需要判断方程组是否相容，不能省略条件直接写成“无解”。这些要求已写进技能的执行规则。
 
-核心规则：[SKILL.md](skills/exam-prep/SKILL.md) · [学习设计](skills/exam-prep/references/study-design.md) · [命题与核验](skills/exam-prep/references/assessment.md) · [PDF 排版](skills/exam-prep/references/pdf-delivery.md)
+[技能说明](skills/exam-prep/SKILL.md) · [学习设计](skills/exam-prep/references/study-design.md) · [命题与核验](skills/exam-prep/references/assessment.md) · [批改与复练](skills/exam-prep/references/review.md) · [PDF 排版](skills/exam-prep/references/pdf-delivery.md)
 
 <a id="faq"></a>
 
@@ -296,7 +326,7 @@ Skill 告诉助手怎样做事，实际读取与导出仍由可用工具执行�
 python -m unittest discover -s tests -v
 ```
 
-测试覆盖清点、安装和 PDF 编译辅助脚本；缺少相应环境时会明确跳过 PDF 或符号链接检查，不将跳过算作已验证。
+测试覆盖资料清点、分值与时长核对、分次交卷、安装更新和 PDF 编译。缺少相应环境时会明确标记跳过的 PDF 或符号链接检查。
 
 <details>
 <summary><strong>项目地图</strong></summary>

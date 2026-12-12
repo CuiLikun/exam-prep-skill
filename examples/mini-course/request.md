@@ -39,3 +39,32 @@ $exam-prep
 ```
 
 按原卷细则，第 1 题各小问应得 2、3、0、2 分，合计 7/10。第 2 题的 10 分待评。复练应让学生检验方程组是否相容，并保留独立作答的机会。
+
+### 在同一对话中补交
+
+```text
+补交同一次练习的第 2 题，请合计全卷成绩。
+(1) 特征方程是 (2−λ)²−1=0。λ=3 取 u=(2,2)ᵀ，λ=1 取 w=(1,−1)ᵀ。
+(2) 令 v=au+bw，则 2a+b=4，2a−b=2，得到 a=1.5，b=1。
+(3) Bⁿv=1.5×3ⁿu+w=(3ⁿ⁺¹+1,3ⁿ⁺¹−1)ᵀ。
+今晚我有 35 分钟，明天有 20 分钟，请按实际失分安排复习。
+```
+
+第 2 题换用了成比例的特征向量，分解系数随之变化，前两问各得 3 分。第（3）问缺少题目要求的 `n=1` 检验，得 3/4。两批合计 **16/20**。复习任务应包括判断方程组是否相容，以及按题意检验通式。
+
+<details>
+<summary><strong>用本地脚本复核成绩</strong></summary>
+
+在仓库根目录执行。脚本先检查样卷的分值和时间，再汇总已经评出的分数。
+
+```bash
+python skills/exam-prep/scripts/check_exam.py examples/mini-course/preview/mock-exam-01.rubric.json --scores examples/mini-course/preview/partial-scores.json
+```
+
+第一批应显示 `Graded: 7/10` 和待评的三个小问。下面的命令合并同一次作答的两批记录，应显示 `Final: 16/20`。
+
+```bash
+python skills/exam-prep/scripts/check_exam.py examples/mini-course/preview/mock-exam-01.rubric.json --scores examples/mini-course/preview/partial-scores.json --scores examples/mini-course/preview/supplement-scores.json
+```
+
+</details>
