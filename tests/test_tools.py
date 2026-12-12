@@ -106,7 +106,12 @@ class InventoryTests(unittest.TestCase):
             command = [sys.executable, str(ROOT / "skills/exam-prep/scripts/inventory.py"),
                        str(root), "--reuse-from", str(previous), "--output"]
             subprocess.run(command + [str(output)], check=True, capture_output=True)
-            rows = {row["path"]: row for row in json.loads(output.read_text(encoding="utf-8"))["sources"]}
+            manifest = json.loads(output.read_text(encoding="utf-8"))
+            rows = {row["path"]: row for row in manifest["sources"]}
+            self.assertEqual(manifest["changes"], {
+                "newly_listed": ["a-copy", "extra"], "no_longer_listed": ["removed"],
+                "content_changed": ["notes"], "hash_unavailable": [],
+            })
             self.assertEqual(set(rows), {"exam", "notes", "slides", "extra", "a-copy"})
             self.assertEqual(rows["exam"]["status"], "extracted")
             self.assertEqual(rows["slides"]["status"], "partial")
@@ -131,6 +136,21 @@ class InventoryTests(unittest.TestCase):
                 previous.write_text(json.dumps({**current, **change}), encoding="utf-8")
                 with self.assertRaises(ValueError):
                     inventory.reuse_progress(current, previous)
+
+    def test_resume_with_unavailable_hash_does_not_claim_content_changed(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            (root / "notes.md").write_bytes(b"notes")
+            current = inventory.collect(root)
+            self.assertNotIn("changes", current)
+            prior = inventory.collect(root)
+            prior["sources"][0].update(sha256=None, status="unreadable")
+            previous = root / "previous.json"
+            previous.write_text(json.dumps(prior), encoding="utf-8")
+            inventory.reuse_progress(current, previous)
+            self.assertEqual(current["changes"]["hash_unavailable"], ["notes.md"])
+            self.assertEqual(current["changes"]["content_changed"], [])
+            self.assertEqual(current["sources"][0]["status"], "pending")
 
 
 class InstallerTests(unittest.TestCase):

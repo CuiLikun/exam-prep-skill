@@ -129,11 +129,26 @@ def reuse_progress(result, previous_path):
     by_path = {row["path"]: row for row in rows}
     if len(by_path) != len(rows):
         raise ValueError("Previous manifest has repeated source paths.")
+    # Compare manifest membership, even if a scan was partial or its exclusions changed.
+    current_paths = {row["path"] for row in result["sources"]}
+    changes = {
+        "newly_listed": sorted(current_paths - by_path.keys()),
+        "no_longer_listed": sorted(by_path.keys() - current_paths),
+        "content_changed": [],
+        "hash_unavailable": [],
+    }
     reviewed = {}
     for row in result["sources"]:
         old = by_path.get(row["path"])
-        if (not old or row["status"] != "pending" or old.get("duplicate_of")
-                or old.get("sha256") != row["sha256"]
+        if old is None:
+            continue
+        if not old.get("sha256") or not row["sha256"]:
+            changes["hash_unavailable"].append(row["path"])
+            continue
+        if old["sha256"] != row["sha256"]:
+            changes["content_changed"].append(row["path"])
+            continue
+        if (row["status"] != "pending" or old.get("duplicate_of")
                 or old.get("status") not in ("extracted", "partial")):
             continue
         reviewed[row["sha256"]] = row["id"]
@@ -146,6 +161,7 @@ def reuse_progress(result, previous_path):
         original = reviewed.get(row["sha256"])
         if original:
             row["duplicate_of"] = None if original == row["id"] else original
+    result["changes"] = changes
 
 
 def main():

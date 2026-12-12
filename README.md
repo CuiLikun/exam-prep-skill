@@ -50,6 +50,8 @@ $exam-prep
 
 完成后，在 `exam-prep-output/demo/` 打开 `mock-exam-01.pdf` 作答，再用 `mock-exam-01-answers.pdf` 核分。[示例材料](examples/mini-course/materials/) · [完整请求与核对要点](examples/mini-course/request.md)
 
+做完一部分也可以交给助手批改。把作答贴在同一对话里，附上题号，例如“我只交第 1 题，请按这套卷的评分点给分，指出第一处出错的步骤，再给一道复练题，等我做完再看答案”。助手会分别列出已评得分和待评题目。[用样卷试一次批改](examples/mini-course/request.md#review)
+
 ### 3. 换成自己的课程资料
 
 把大纲、课件、笔记和已有的往年卷放在助手能读取的目录里，保留原有文件名和子目录即可。把下方请求中的路径换成你的资料目录，再按实际情况调整考试范围、时长和薄弱章节。
@@ -206,6 +208,8 @@ python skills/exam-prep/scripts/inventory.py examples/mini-course/materials --ou
 ```bash
 python skills/exam-prep/scripts/inventory.py examples/mini-course/materials --reuse-from exam-prep-output/sources.json --output exam-prep-output/round-2/sources.json
 ```
+
+新清单的 `changes` 会列出本次新增、内容有变、此次未列出，以及因缺少哈希而待确认的路径。例如老师替换了同名大纲，可从 `content_changed` 找到它，复核受影响章节和题目。
 
 编译已编写的 TeX（需要 XeLaTeX）：
 
